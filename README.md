@@ -10,3 +10,8 @@ It complements the model-picker skill, which picks the model for a whole thread 
 /plugin marketplace add simscooper14-droid/claude-lighter-model-handoff
 /plugin install lighter-model-handoff@claude-lighter-model-handoff
 ```
+
+## Keeping CLAUDE.md in step
+
+Edit the text in `hooks/register.ts`, never in `CLAUDE.md`.
+Then run `node scripts/sync-claude-md.mjs` (CI fails if the two differ).
