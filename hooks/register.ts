@@ -31,16 +31,17 @@ export const register: Register = on => {
   on('prompt.compose', async ($, e, next) => {
     const composed = await next(e)
     // Only the main thread delegates; subagents and Haiku itself have nowhere lighter to go.
-    if (!e.tools.includes('Agent') || LIGHT.test(e.model)) return composed
+    if (!Array.isArray(e.tools) || !e.tools.includes('Agent') || LIGHT.test(e.model)) return composed
     const text = MID.test(e.model)
       ? GUIDANCE + '\n- You are on Sonnet now, so the only hand-off left is to Haiku.'
       : GUIDANCE
-    return { sections: [...composed.sections.filter(s => s.id !== SECTION_ID), { id: SECTION_ID, text, scope: 'session' }] }
+    return { ...composed, sections: [...composed.sections.filter(s => s.id !== SECTION_ID), { id: SECTION_ID, text, scope: 'session' }] }
   })
 
   on('tool.call', { tool: 'Agent' }, async ($, e, next) => {
     const ran = await next(e)
-    if (ran.deny === undefined && (e.model === 'opus' || e.model === 'sonnet' || e.model === 'haiku')) handoffs[e.model] += 1
+    // Counting is a nicety: an odd result from the tool must not turn into an error after the agent ran.
+    if (ran && ran.deny === undefined && (e.model === 'opus' || e.model === 'sonnet' || e.model === 'haiku')) handoffs[e.model] += 1
     return ran
   })
 

@@ -69,3 +69,14 @@ test('the guidance goes to Opus and Sonnet main threads once, never to Haiku or 
   const again = await run('claude-opus-5-5', ['Agent'], opus.sections)
   assert.deepEqual(again.sections.map(s => s.id), ['intro', 'lighter-model-handoff:guidance'])
 })
+
+test('odd input from the engine never throws: no tool list, no tool result, extra prompt fields', async () => {
+  const on = hooks()
+  const base = { id: 'intro', text: 'base', scope: 'shared' }
+  const composed = { sections: [base], note: 'kept' }
+  assert.equal(await on['prompt.compose']({}, { model: 'claude-opus-5-5' }, async () => composed), composed)
+  const withTools = await on['prompt.compose']({}, { model: 'claude-opus-5-5', tools: ['Agent'] }, async () => composed)
+  assert.equal(withTools.note, 'kept')
+  assert.equal(withTools.sections.length, 2)
+  assert.equal(await on['tool.call']({}, { tool: 'Agent', model: 'haiku' }, async () => undefined), undefined)
+})
