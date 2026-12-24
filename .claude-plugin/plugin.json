@@ -1,1 +1,1 @@
-{ "name": "lighter-model-handoff", "version": "0.2.0", "license": "MIT", "description": "Nudges Claude to hand simple, self-contained pieces of work to Sonnet or Haiku subagents when that saves usage with no quality loss." }
+{ "name": "lighter-model-handoff", "version": "0.2.1", "license": "MIT", "description": "Nudges Claude to hand simple, self-contained pieces of work to Opus, Sonnet or Haiku subagents when that saves usage with no quality loss." }
