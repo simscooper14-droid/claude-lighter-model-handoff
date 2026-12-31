@@ -63,6 +63,7 @@ test('the guidance goes to Opus and Sonnet main threads once, never to Haiku or 
   const opus = await run('claude-opus-5-5', ['Agent', 'Bash'])
   assert.deepEqual(opus.sections.map(s => s.id), ['intro', 'lighter-model-handoff:guidance'])
   assert.doesNotMatch(opus.sections[1].text, /You are on Sonnet now/)
+  assert.match(opus.sections[1].text, /get_session on yourself.*cache_read_tokens.*hand over with a note/)
   assert.match((await run('claude-sonnet-5-5', ['Agent'])).sections[1].text, /You are on Sonnet now/)
   assert.deepEqual((await run('claude-haiku-5-5', ['Agent'])).sections, [base])
   assert.deepEqual((await run('claude-opus-5-5', ['Bash'])).sections, [base])
