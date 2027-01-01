@@ -1,6 +1,6 @@
 ---
 name: worker
-description: Sonnet helper for routine local file and code work that follows a clear recipe. Has no connector, messaging, device or browser tools. Not for text from outside sources; use reader for that.
+description: Sonnet helper for routine local file and code work that follows a clear recipe. Has no connector, messaging, device or browser tools. Prefer reader for text from outside sources.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 ---
