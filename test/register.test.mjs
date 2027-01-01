@@ -81,3 +81,14 @@ test('odd input from the engine never throws: no tool list, no tool result, extr
   assert.equal(withTools.sections.length, 2)
   assert.equal(await on['tool.call']({}, { tool: 'Agent', model: 'haiku' }, async () => undefined), undefined)
 })
+
+test('the helper agents are counted by name, and a named model wins', async () => {
+  const on = hooks()
+  const $ = { command: { register: async () => {} } }
+  await on['session.start']($, { cwd: '/' }, async () => ({}))
+  const call = input => on['tool.call']($, { tool: 'Agent', ...input }, async () => ({ result: {} }))
+  await call({ subagent_type: 'reader' })
+  await call({ subagent_type: 'worker' })
+  await call({ subagent_type: 'reader', model: 'opus' })
+  assert.match((await on['command.run']($, {}, null)).text, /1 to Opus, 1 to Sonnet, 1 to Haiku/)
+})

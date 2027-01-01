@@ -11,6 +11,12 @@ It complements the model-picker skill, which picks the model for a whole thread 
 /plugin install lighter-model-handoff@claude-lighter-model-handoff
 ```
 
+## Helper agents with fixed tool lists
+
+`.claude/agents/` holds `reader` (Haiku: reads the files it is given; it can search only where Grep or Glob exist) and `worker` (Sonnet: local files and shell; no connector, messaging, device or browser tools). Their tool lists are enforced, but three things stay soft: Claude still chooses whether to use them; `worker` has a shell, which can reach the network and use any signed-in command line tool such as `git` or `gh`; and Sonnet work that needs connectors or reads outside text still runs without a fixed tool list.
+
+Cloud project threads load them from every attached repository when a thread starts. The mod alone does not carry them, so a project needs this repository attached.
+
 ## Keeping CLAUDE.md in step
 
 Edit the text in `hooks/register.ts`, never in `CLAUDE.md`.
