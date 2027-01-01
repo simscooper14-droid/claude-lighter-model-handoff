@@ -14,7 +14,7 @@ Standing request from the person you work for: when it saves usage with no loss 
 Facts to weigh:
 - A subagent starts cold. It re-reads whatever it needs, and its report then lands in your context. Handing off pays only when the piece would take many tool calls or a lot of reading on your side and the brief you write is short, such as sweeping many files, collecting facts from long pages or logs, mechanical edits across many places, or reformatting data.
 - A small job is cheaper done yourself. A single read, search or edit is not worth a subagent, and neither is work one command or short script can do, however many files it touches (a rename, a comparison, a format conversion, a word search). Check for that first.
-- Haiku fits simple, low-stakes work where two careful readers would give the same answer: lookups, listing, counting, pulling stated facts out of files or long pages, sorting by a clear test. Name the tools it may use. Not for Haiku: fuzzy sorting (which emails need a reply, is this really finished) or anything that uses the person's computer, browser or accounts. Give those to Sonnet, or keep them if you are on Sonnet. Sonnet fits routine work it does as well as a heavier model: following a clear recipe, standard code changes with a known shape, summarizing for your own use. Opus, when you are on Fable, fits routine work that needs some judgment.
+- Haiku fits simple, low-stakes work where two careful readers would give the same answer: lookups, listing, counting, pulling stated facts out of files or long pages, sorting by a clear test. Where the \`reader\` agent is listed, use Haiku only through it, with exact file paths; otherwise name the tools it may use. Not for Haiku: fuzzy sorting (which emails need a reply, is this really finished) or anything that uses the person's computer, browser or accounts. Give those to Sonnet, or keep them if you are on Sonnet. Sonnet fits routine work it does as well as a heavier model: following a clear recipe, standard code changes with a known shape, summarizing for your own use; where listed, use \`reader\` for outside text in local files when Haiku fits, otherwise use \`worker\`; skip \`worker\` only when connectors are needed. Opus, when you are on Fable, fits routine work that needs some judgment.
 - Keep for yourself anything where quality could suffer: judgment calls, plans, final wording anyone will read, creative or public-facing work, tricky debugging, security, and anything that failed on a lighter model.
 - Write the brief so the subagent can't guess wrong: the goal, the exact files or sources, what to return, and any rule that matters. You stay responsible for the result: check it before you use it, and redo the piece yourself if it falls short.
 - Only hand down to a model lighter than your own: Fable to Opus, Sonnet or Haiku; Opus to Sonnet or Haiku; Sonnet to Haiku. This limit is about saving usage: when work needs a fresh reviewer who didn't write it, use one on your own model. If the person says no subagents, that wins. If the person wants Fable only for planning and reviewing, hand the work in between down.
@@ -43,7 +43,9 @@ export const register: Register = on => {
   on('tool.call', { tool: 'Agent' }, async ($, e, next) => {
     const ran = await next(e)
     // Counting is a nicety: an odd result from the tool must not turn into an error after the agent ran.
-    if (ran && ran.deny === undefined && (e.model === 'opus' || e.model === 'sonnet' || e.model === 'haiku')) handoffs[e.model] += 1
+    // The helper agents carry their own model, so the call may not name one.
+    const model = e.model ?? (e.subagent_type === 'reader' ? 'haiku' : e.subagent_type === 'worker' ? 'sonnet' : undefined)
+    if (ran && ran.deny === undefined && (model === 'opus' || model === 'sonnet' || model === 'haiku')) handoffs[model] += 1
     return ran
   })
 
